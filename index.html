@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>🧪 Chemical Simulator by Japnit | NCERT Class 9–12 Complete</title>
+    <style>
+        :root {
+            --bg: #1a1c1f; --panel: #2c2f33; --sidebar: #1e2023; --card: #34373d;
+            --text: #cdd4db; --accent: #7289da; --bench: linear-gradient(180deg, #5d4a34 0%, #4a3823 100%);
+            --output-bg: #202122; --output-text: #b0e0b0;
+        }
+        .light-mode {
+            --bg: #f5f0e8; --panel: #e8e0d5; --sidebar: #d4c9b8; --card: #cbb89d;
+            --text: #3d3226; --accent: #5a7d9a; --bench: linear-gradient(180deg, #c4a882 0%, #b8956e 100%);
+            --output-bg: #e0d8cc; --output-text: #2d5016;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; transition: background 0.3s, color 0.3s; }
+        body {
+            background: radial-gradient(circle at 20% 20%, var(--panel), var(--bg));
+            font-family: 'Segoe UI', Roboto, sans-serif; display:flex; justify-content:center; align-items:center;
+            min-height:100vh; padding:20px; margin:0;
+        }
+        .lab-container {
+            width:1250px; max-width:100%; background:var(--panel); border-radius:40px;
+            box-shadow:0 25px 50px -10px rgba(0,0,0,0.5); display:flex; flex-wrap:wrap; overflow:hidden; animation:fadeIn 0.6s ease;
+        }
+        @keyframes fadeIn { from{opacity:0;transform:translateY(20px);} to{opacity:1;transform:translateY(0);} }
+        .sidebar {
+            width:310px; background:var(--sidebar); padding:20px; display:flex; flex-direction:column; gap:10px;
+            border-right:1px solid #4b4f56; max-height:100vh; overflow-y:auto;
+        }
+        .sidebar h2 { color:var(--text); font-weight:500; font-size:1.1rem; display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+        .credit-badge {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color:white; padding:4px 12px;
+            border-radius:20px; font-size:0.75rem; font-weight:600; animation:pulse 2s infinite;
+        }
+        @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.8;} }
+        #searchInput {
+            padding:10px 15px; border-radius:30px; border:none; background:var(--card); color:var(--text);
+            font-size:0.85rem; outline:none; box-shadow:inset 0 2px 5px rgba(0,0,0,0.2);
+        }
+        #searchInput:focus { box-shadow:0 0 0 3px var(--accent); }
+        .chemical-list {
+            flex:1; overflow-y:auto; background:var(--card); border-radius:16px; padding:8px;
+            max-height:220px; scrollbar-width:thin; min-height:120px;
+        }
+        .chemical-item {
+            padding:6px 9px; margin:2px 0; border-radius:8px; background:var(--sidebar); color:var(--text);
+            cursor:pointer; font-size:0.78rem; transition:all 0.2s; display:flex; justify-content:space-between; align-items:center;
+        }
+        .chemical-item:hover { background:var(--accent); transform:translateX(3px); color:white; }
+        .chemical-item.selected { background:var(--accent); color:white; font-weight:bold; box-shadow:0 4px 15px rgba(0,0,0,0.3); }
+        .chemical-item.water-item { border-left:4px solid #5a9bd5; }
+        .chemical-item.gas-item { border-left:4px solid #a78bfa; }
+        .chem-color-dot { width:10px; height:10px; border-radius:50%; display:inline-block; border:1px solid #888; }
+        .selected-info { background:var(--card); border-radius:12px; padding:8px; color:var(--text); font-size:0.75rem; line-height:1.4; min-height:40px; }
+        .btn {
+            background:#4b5563; border:none; color:white; padding:9px 12px; border-radius:22px; font-weight:600;
+            cursor:pointer; transition:all 0.2s; display:flex; align-items:center; justify-content:center; gap:5px; font-size:0.78rem;
+        }
+        .btn:hover { transform:translateY(-1px); box-shadow:0 4px 15px rgba(0,0,0,0.3); }
+        .btn-primary { background:#5865f2; } .btn-warning { background:#d97706; } .btn-electric { background:#4b7bec; }
+        .btn-sunlight { background:#e6a817; color:#1a1c1f; } .btn-danger { background:#dc2626; } .btn-mix { background:#8b5cf6; }
+        .beaker-contents-list {
+            background:var(--card); border-radius:10px; padding:8px; color:var(--text); font-size:0.75rem;
+            min-height:40px; max-height:100px; overflow-y:auto;
+        }
+        .beaker-contents-list .item { display:flex; justify-content:space-between; align-items:center; padding:3px 6px; margin:1px 0; border-radius:5px; background:var(--sidebar); }
+        .remove-btn { background:#ef4444; color:white; border:none; border-radius:50%; width:18px; height:18px; cursor:pointer; font-size:10px; display:flex; align-items:center; justify-content:center; }
+        .main-lab { flex:1; padding:20px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:var(--bg); position:relative; }
+        .lab-title { color:var(--text); font-size:1.1rem; font-weight:600; margin-bottom:10px; text-align:center; letter-spacing:1px; }
+        .bench {
+            width:100%; height:100%; background:var(--bench); border-radius:30px; box-shadow:inset 0 0 30px rgba(0,0,0,0.3);
+            display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; position:relative;
+        }
+        .beaker-container { position:relative; width:230px; height:280px; margin-bottom:15px; }
+        .beaker {
+            position:relative; width:190px; height:250px; border:4px solid rgba(200,210,220,0.7); border-top:none;
+            border-radius:0 0 40px 40px; background:rgba(255,255,255,0.06); backdrop-filter:blur(8px);
+            box-shadow:0 0 25px rgba(0,0,0,0.4); margin:0 auto; overflow:hidden; transition:box-shadow 0.5s;
+        }
+        .liquid-fill {
+            position:absolute; bottom:0; width:100%; background:linear-gradient(180deg, rgba(70,130,200,0.4) 0%, rgba(30,70,130,0.6) 100%);
+            transition:height 0.5s ease, background 0.5s; border-radius:0 0 36px 36px;
+        }
+        .solid-content { position:absolute; bottom:3px; left:8px; right:8px; display:flex; flex-wrap:wrap; justify-content:center; align-items:flex-end; gap:3px; pointer-events:none; }
+        .particle { width:14px; height:14px; border-radius:3px; box-shadow:0 2px 5px rgba(0,0,0,0.5); animation:dropIn 0.3s ease; }
+        @keyframes dropIn { from{transform:translateY(-15px);opacity:0;} to{transform:translateY(0);opacity:1;} }
+        .electrodes { position:absolute; top:-18px; left:0; right:0; display:flex; justify-content:space-around; pointer-events:none; }
+        .electrode { width:7px; height:60px; background:#3a3a3a; border-radius:3px; box-shadow:0 0 8px rgba(0,0,0,0.6); }
+        .bubbles { position:absolute; bottom:8px; width:100%; height:55%; pointer-events:none; overflow:visible; }
+        .bubble { position:absolute; background:rgba(200,230,255,0.8); width:9px; height:9px; border-radius:50%; bottom:0; animation:rise 1.3s ease-out forwards; }
+        @keyframes rise { 0%{transform:translateY(0) scale(0.6);opacity:1;} 100%{transform:translateY(-110px) scale(1.2);opacity:0;} }
+        .sunlight-beam { position:absolute; top:-35px; left:50%; transform:translateX(-50%); width:90px; height:110px; background:radial-gradient(ellipse at top, rgba(255,235,120,0.8), transparent); pointer-events:none; animation:sunPulse 1s infinite alternate; }
+        @keyframes sunPulse { from{opacity:0.3;} to{opacity:1;} }
+        .action-bar { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:3px; }
+        .reaction-output { margin-top:12px; background:var(--output-bg); color:var(--output-text); padding:10px 18px; border-radius:20px; font-weight:500; text-align:center; min-height:40px; display:flex; align-items:center; justify-content:center; gap:6px; flex-wrap:wrap; font-size:0.82rem; }
+        .reaction-type-badge { padding:2px 8px; border-radius:16px; font-size:0.65rem; font-weight:700; text-transform:uppercase; letter-spacing:0.3px; }
+        .badge-decomp{background:#ff6b6b;color:white;} .badge-electro{background:#4ecdc4;color:#1a1c1f;} .badge-photo{background:#ffe66d;color:#1a1c1f;} .badge-redox{background:#a29bfe;color:white;} .badge-ppt{background:#f97316;color:white;}
+        button:disabled { opacity:0.4; cursor:not-allowed; pointer-events:none; }
+        .mix-info { font-size:0.65rem; color:#888; text-align:center; margin-top:3px; }
+    </style>
+</head>
+<body>
+<div class="lab-container">
+    <div class="sidebar">
+        <h2>⚗️ Reagents <span class="credit-badge">by Japnit</span></h2>
+        <input type="text" id="searchInput" placeholder="🔍 Search any chemical..." autocomplete="off">
+        <div class="chemical-list" id="chemicalList"></div>
+        <div class="selected-info" id="selectedInfo">🔍 Select a chemical</div>
+        <button id="addChemicalBtn" class="btn btn-primary">📥 Add to Beaker</button>
+        <div class="beaker-contents-list" id="beakerContentsList">
+            <strong>🧪 Beaker:</strong><div style="color:#888;">Empty</div>
+        </div>
+        <button id="mixBtn" class="btn btn-mix">🔄 Mix / React</button>
+        <button id="clearBeakerBtn" class="btn btn-danger">🧹 Clear Beaker</button>
+        <button id="modeToggleBtn" class="btn btn-sunlight">🌓 Light/Dark</button>
+    </div>
+    <div class="main-lab">
+        <div class="lab-title">🧪 CHEMICAL SIMULATOR BY JAPNIT</div>
+        <div class="bench">
+            <div class="beaker-container">
+                <div class="beaker" id="beaker">
+                    <div class="liquid-fill" id="liquidFill" style="height:0%;"></div>
+                    <div class="solid-content" id="solidContent"></div>
+                    <div class="electrodes" id="electrodes" style="display:none;">
+                        <div class="electrode" style="margin-left:25px;"></div><div class="electrode" style="margin-right:25px;"></div>
+                    </div>
+                    <div class="bubbles" id="bubblesContainer"></div>
+                </div>
+            </div>
+            <div class="action-bar">
+                <button id="heatBtn" class="btn btn-warning">🔥 Heat</button>
+                <button id="electricityBtn" class="btn btn-electric">⚡ Electricity</button>
+                <button id="sunlightBtn" class="btn btn-sunlight">☀️ Sunlight</button>
+            </div>
+            <div class="reaction-output" id="reactionOutput">⚪ Add chemicals and use triggers</div>
+            <div class="mix-info">💡 Add 2+ chems → Mix | Single chem → Heat/Elec/Sun</div>
+        </div>
+    </div>
+</div>
+
+<script>
+(function(){
+const chemicals = [
+    { id:'co2', name:'CO₂', formula:'CO₂', colorSolid:'#e0e0e0', soluble:true, isGas:true },
+    { id:'o2', name:'O₂', formula:'O₂', colorSolid:'#e0e0e0', soluble:false, isGas:true },
+    { id:'h2', name:'H₂', formula:'H₂', colorSolid:'#e0e0e0', soluble:false, isGas:true },
+    { id:'cl2', name:'Cl₂', formula:'Cl₂', colorSolid:'#b2ff59', soluble:true, isGas:true },
+    { id:'so2', name:'SO₂', formula:'SO₂', colorSolid:'#d4c5a9', soluble:true, isGas:true },
+    { id:'no2', name:'NO₂', formula:'NO₂', colorSolid:'#b33e2c', soluble:true, isGas:true },
+    { id:'nh3', name:'NH₃', formula:'NH₃', colorSolid:'#e0e0e0', soluble:true, isGas:true },
+    { id:'h2o', name:'H₂O (Water)', formula:'H₂O', colorSolid:'#87CEEB', soluble:true, isLiquid:true, electrolysis:{desc:'2H₂O→2H₂↑+O₂↑',type:'electro'} },
+    { id:'hcl', name:'HCl', formula:'HCl', colorSolid:'#ffffff', soluble:true },
+    { id:'h2so4', name:'H₂SO₄', formula:'H₂SO₄', colorSolid:'#ffffff', soluble:true },
+    { id:'hno3', name:'HNO₃', formula:'HNO₃', colorSolid:'#ffffff', soluble:true },
+    { id:'naoh', name:'NaOH', formula:'NaOH', colorSolid:'#ffffff', soluble:true },
+    { id:'caoh2', name:'Ca(OH)₂', formula:'Ca(OH)₂', colorSolid:'#ffffff', soluble:true, heatDry:{productSolid:'CaO',solidColor:'#fefefe',gas:'H₂O',desc:'Ca(OH)₂→CaO+H₂O↑',type:'decomp'} },
+    { id:'koh', name:'KOH', formula:'KOH', colorSolid:'#ffffff', soluble:true },
+    { id:'nacl', name:'NaCl', formula:'NaCl', colorSolid:'#ffffff', soluble:true, electrolysis:{desc:'2NaCl+2H₂O→2NaOH+H₂↑+Cl₂↑',type:'electro'} },
+    { id:'agno3', name:'AgNO₃', formula:'AgNO₃', colorSolid:'#ffffff', soluble:true, heatDry:{productSolid:'Ag',solidColor:'#6b6b6b',gas:'NO₂+O₂',desc:'2AgNO₃→2Ag+2NO₂↑+O₂↑',type:'decomp'}, sunlight:{productSolid:'Ag',solidColor:'#6b6b6b',gas:'NO₂+O₂',desc:'AgNO₃→Ag+NO₂↑+½O₂↑',type:'photo'} },
+    { id:'cuso4', name:'CuSO₄', formula:'CuSO₄', colorSolid:'#2b6f9c', soluble:true, electrolysis:{desc:'Cu²⁺+2e⁻→Cu|2H₂O→O₂↑',type:'electro'} },
+    { id:'feso4', name:'FeSO₄', formula:'FeSO₄', colorSolid:'#6baa75', soluble:true, heatDry:{productSolid:'Fe₂O₃',solidColor:'#b0413b',gas:'SO₂+SO₃',desc:'2FeSO₄→Fe₂O₃+SO₂↑+SO₃↑',type:'decomp'} },
+    { id:'bacl2', name:'BaCl₂', formula:'BaCl₂', colorSolid:'#ffffff', soluble:true },
+    { id:'na2co3', name:'Na₂CO₃', formula:'Na₂CO₃', colorSolid:'#ffffff', soluble:true },
+    { id:'nahco3', name:'NaHCO₃', formula:'NaHCO₃', colorSolid:'#ffffff', soluble:true, heatDry:{productSolid:'Na₂CO₃',solidColor:'#ffffff',gas:'CO₂+H₂O',desc:'2NaHCO₃→Na₂CO₃+CO₂↑+H₂O↑',type:'decomp'} },
+    { id:'ki', name:'KI', formula:'KI', colorSolid:'#ffffff', soluble:true },
+    { id:'pbno3_2', name:'Pb(NO₃)₂', formula:'Pb(NO₃)₂', colorSolid:'#ffffff', soluble:true, heatDry:{productSolid:'PbO',solidColor:'#f4c542',gas:'NO₂+O₂',desc:'2Pb(NO₃)₂→2PbO+4NO₂↑+O₂↑',type:'decomp'} },
+    { id:'kno3', name:'KNO₃', formula:'KNO₃', colorSolid:'#ffffff', soluble:true, heatDry:{productSolid:'KNO₂',solidColor:'#fafad2',gas:'O₂',desc:'2KNO₃→2KNO₂+O₂↑',type:'decomp'} },
+    { id:'kmno4', name:'KMnO₄', formula:'KMnO₄', colorSolid:'#800080', soluble:true, heatDry:{productSolid:'K₂MnO₄+MnO₂',solidColor:'#006400',gas:'O₂',desc:'2KMnO₄→K₂MnO₄+MnO₂+O₂↑',type:'decomp'} },
+    { id:'nh4cl', name:'NH₄Cl', formula:'NH₄Cl', colorSolid:'#ffffff', soluble:true, heatDry:{productSolid:null,solidColor:null,gas:'NH₃+HCl',desc:'NH₄Cl→NH₃↑+HCl↑',type:'decomp'} },
+    { id:'cacl2', name:'CaCl₂', formula:'CaCl₂', colorSolid:'#ffffff', soluble:true },
+    { id:'cao', name:'CaO', formula:'CaO', colorSolid:'#fefefe', soluble:false },
+    { id:'caco3', name:'CaCO₃', formula:'CaCO₃', colorSolid:'#f5f5f5', soluble:false, heatDry:{productSolid:'CaO',solidColor:'#fefefe',gas:'CO₂',desc:'CaCO₃→CaO+CO₂↑',type:'decomp'} },
+    { id:'zno', name:'ZnO', formula:'ZnO', colorSolid:'#f5e56c', soluble:false },
+    { id:'cuo', name:'CuO', formula:'CuO', colorSolid:'#1a1a1a', soluble:false },
+    { id:'fe2o3', name:'Fe₂O₃', formula:'Fe₂O₃', colorSolid:'#b0413b', soluble:false },
+    { id:'mno2', name:'MnO₂', formula:'MnO₂', colorSolid:'#3c3c3c', soluble:false },
+    { id:'znco3', name:'ZnCO₃', formula:'ZnCO₃', colorSolid:'#fefefe', soluble:false, heatDry:{productSolid:'ZnO',solidColor:'#f5e56c',gas:'CO₂',desc:'ZnCO₃→ZnO+CO₂↑',type:'decomp'} },
+    { id:'hgo', name:'HgO', formula:'HgO', colorSolid:'#d95c3b', soluble:false, heatDry:{productSolid:'Hg',solidColor:'#9e9e9e',gas:'O₂',desc:'2HgO→2Hg+O₂↑',type:'decomp'} },
+    { id:'agcl', name:'AgCl', formula:'AgCl', colorSolid:'#ffffff', soluble:false, sunlight:{productSolid:'Ag',solidColor:'#6b6b6b',gas:'Cl₂',desc:'2AgCl→2Ag+Cl₂↑',type:'photo'} },
+    { id:'agbr', name:'AgBr', formula:'AgBr', colorSolid:'#f0e68c', soluble:false, sunlight:{productSolid:'Ag',solidColor:'#6b6b6b',gas:'Br₂',desc:'2AgBr→2Ag+Br₂↑',type:'photo'} },
+    { id:'h2o2', name:'H₂O₂', formula:'H₂O₂', colorSolid:'#ffffff', soluble:true, sunlight:{productSolid:null,solidColor:null,gas:'O₂',desc:'2H₂O₂→2H₂O+O₂↑',type:'photo'} },
+    { id:'fe', name:'Fe', formula:'Fe', colorSolid:'#4d4d4d', soluble:false },
+    { id:'zn', name:'Zn', formula:'Zn', colorSolid:'#b0b0b0', soluble:false },
+    { id:'mg', name:'Mg', formula:'Mg', colorSolid:'#c0c0c0', soluble:false },
+    { id:'i2', name:'I₂', formula:'I₂', colorSolid:'#6a3790', soluble:false, heatDry:{productSolid:null,solidColor:null,gas:'I₂ vapor',desc:'I₂(s)→I₂(g)',type:'decomp'} },
+    { id:'s', name:'S', formula:'S', colorSolid:'#e2c85a', soluble:false, heatDry:{productSolid:null,solidColor:null,gas:'SO₂',desc:'S+O₂→SO₂↑',type:'redox'} },
+    { id:'cuso4_5h2o', name:'CuSO₄·5H₂O', formula:'CuSO₄·5H₂O', colorSolid:'#2b6f9c', soluble:true, heatDry:{productSolid:'CuSO₄',solidColor:'#e0e0e0',gas:'H₂O',desc:'CuSO₄·5H₂O→CuSO₄+5H₂O↑',type:'decomp'} },
+];
+
+const mixingReactions = [
+    { chem1:'cao', chem2:'h2o', result:'Ca(OH)₂+HEAT', color:'#ffffff', ppt:true, type:'redox', desc:'CaO+H₂O→Ca(OH)₂+Heat' },
+    { chem1:'cao', chem2:'co2', result:'CaCO₃', color:'#f5f5f5', ppt:true, type:'ppt', desc:'CaO+CO₂→CaCO₃' },
+    { chem1:'cao', chem2:'hcl', result:'CaCl₂+H₂O', color:'#ffffff', ppt:false, type:'redox', desc:'CaO+2HCl→CaCl₂+H₂O' },
+    { chem1:'cao', chem2:'so2', result:'CaSO₃', color:'#ffffff', ppt:true, type:'ppt', desc:'CaO+SO₂→CaSO₃' },
+    { chem1:'caoh2', chem2:'co2', result:'CaCO₃↓+H₂O', color:'#f5f5f5', ppt:true, type:'ppt', desc:'Ca(OH)₂+CO₂→CaCO₃↓+H₂O (milky!)' },
+    { chem1:'caoh2', chem2:'hcl', result:'CaCl₂+2H₂O', color:'#ffffff', ppt:false, type:'redox', desc:'Ca(OH)₂+2HCl→CaCl₂+2H₂O' },
+    { chem1:'caoh2', chem2:'so2', result:'CaSO₃↓+H₂O', color:'#ffffff', ppt:true, type:'ppt', desc:'Ca(OH)₂+SO₂→CaSO₃↓+H₂O' },
+    { chem1:'caoh2', chem2:'h2so4', result:'CaSO₄↓+2H₂O', color:'#ffffff', ppt:true, type:'ppt', desc:'Ca(OH)₂+H₂SO₄→CaSO₄↓+2H₂O' },
+    { chem1:'co2', chem2:'h2o', result:'H₂CO₃', color:'#ffffff', ppt:false, type:'redox', desc:'CO₂+H₂O→H₂CO₃' },
+    { chem1:'co2', chem2:'naoh', result:'Na₂CO₃+H₂O', color:'#ffffff', ppt:false, type:'redox', desc:'CO₂+2NaOH→Na₂CO₃+H₂O' },
+    { chem1:'co2', chem2:'koh', result:'K₂CO₃+H₂O', color:'#ffffff', ppt:false, type:'redox', desc:'CO₂+2KOH→K₂CO₃+H₂O' },
+    { chem1:'so2', chem2:'h2o', result:'H₂SO₃', color:'#ffffff', ppt:false, type:'redox', desc:'SO₂+H₂O→H₂SO₃' },
+    { chem1:'so2', chem2:'naoh', result:'Na₂SO₃+H₂O', color:'#ffffff', ppt:false, type:'redox', desc:'SO₂+2NaOH→Na₂SO₃+H₂O' },
+    { chem1:'no2', chem2:'h2o', result:'HNO₃+HNO₂', color:'#ffffff', ppt:false, type:'redox', desc:'2NO₂+H₂O→HNO₃+HNO₂' },
+    { chem1:'nh3', chem2:'h2o', result:'NH₄OH', color:'#ffffff', ppt:false, type:'redox', desc:'NH₃+H₂O→NH₄OH' },
+    { chem1:'nh3', chem2:'hcl', result:'NH₄Cl (fumes)', color:'#ffffff', ppt:true, type:'ppt', desc:'NH₃+HCl→NH₄Cl' },
+    { chem1:'nacl', chem2:'agno3', result:'AgCl↓+NaNO₃', color:'#ffffff', ppt:true, type:'ppt', desc:'NaCl+AgNO₃→AgCl↓+NaNO₃' },
+    { chem1:'agno3', chem2:'hcl', result:'AgCl↓+HNO₃', color:'#ffffff', ppt:true, type:'ppt', desc:'AgNO₃+HCl→AgCl↓+HNO₃' },
+    { chem1:'bacl2', chem2:'h2so4', result:'BaSO₄↓+2HCl', color:'#ffffff', ppt:true, type:'ppt', desc:'BaCl₂+H₂SO₄→BaSO₄↓+2HCl' },
+    { chem1:'ki', chem2:'agno3', result:'AgI↓+KNO₃', color:'#f4c542', ppt:true, type:'ppt', desc:'KI+AgNO₃→AgI↓+KNO₃' },
+    { chem1:'pbno3_2', chem2:'ki', result:'PbI₂↓+2KNO₃', color:'#f4c542', ppt:true, type:'ppt', desc:'Pb(NO₃)₂+2KI→PbI₂↓+2KNO₃' },
+    { chem1:'naoh', chem2:'hcl', result:'NaCl+H₂O', color:'#ffffff', ppt:false, type:'redox', desc:'NaOH+HCl→NaCl+H₂O' },
+    { chem1:'koh', chem2:'hcl', result:'KCl+H₂O', color:'#ffffff', ppt:false, type:'redox', desc:'KOH+HCl→KCl+H₂O' },
+    { chem1:'nahco3', chem2:'hcl', result:'NaCl+CO₂↑+H₂O', color:'#ffffff', ppt:false, type:'decomp', desc:'NaHCO₃+HCl→NaCl+CO₂↑+H₂O' },
+    { chem1:'na2co3', chem2:'hcl', result:'2NaCl+CO₂↑+H₂O', color:'#ffffff', ppt:false, type:'decomp', desc:'Na₂CO₃+2HCl→2NaCl+CO₂↑+H₂O' },
+    { chem1:'caco3', chem2:'hcl', result:'CaCl₂+CO₂↑+H₂O', color:'#ffffff', ppt:false, type:'decomp', desc:'CaCO₃+2HCl→CaCl₂+CO₂↑+H₂O' },
+    { chem1:'znco3', chem2:'hcl', result:'ZnCl₂+CO₂↑+H₂O', color:'#ffffff', ppt:false, type:'decomp', desc:'ZnCO₃+2HCl→ZnCl₂+CO₂↑+H₂O' },
+    { chem1:'fe', chem2:'cuso4', result:'FeSO₄+Cu↓', color:'#b87333', ppt:true, type:'redox', desc:'Fe+CuSO₄→FeSO₄+Cu↓' },
+    { chem1:'zn', chem2:'cuso4', result:'ZnSO₄+Cu↓', color:'#b87333', ppt:true, type:'redox', desc:'Zn+CuSO₄→ZnSO₄+Cu↓' },
+    { chem1:'mg', chem2:'hcl', result:'MgCl₂+H₂↑', color:'#ffffff', ppt:false, type:'redox', desc:'Mg+2HCl→MgCl₂+H₂↑' },
+    { chem1:'zn', chem2:'hcl', result:'ZnCl₂+H₂↑', color:'#ffffff', ppt:false, type:'redox', desc:'Zn+2HCl→ZnCl₂+H₂↑' },
+    { chem1:'fe', chem2:'hcl', result:'FeCl₂+H₂↑', color:'#ffffff', ppt:false, type:'redox', desc:'Fe+2HCl→FeCl₂+H₂↑' },
+    { chem1:'mno2', chem2:'hcl', result:'MnCl₂+Cl₂↑+2H₂O', color:'#5d8c7a', ppt:false, type:'redox', desc:'MnO₂+4HCl→MnCl₂+Cl₂↑+2H₂O' },
+    { chem1:'nacl', chem2:'h2so4', result:'NaHSO₄+HCl↑', color:'#ffffff', ppt:false, type:'decomp', desc:'NaCl+H₂SO₄→NaHSO₄+HCl↑' },
+    { chem1:'cl2', chem2:'naoh', result:'NaCl+NaOCl+H₂O', color:'#ffffff', ppt:false, type:'redox', desc:'Cl₂+2NaOH→NaCl+NaOCl+H₂O' },
+    { chem1:'cl2', chem2:'ki', result:'2KCl+I₂↓', color:'#6a3790', ppt:true, type:'redox', desc:'Cl₂+2KI→2KCl+I₂↓' },
+];
+
+let selectedChemical=null, beakerChemicals=[], reactionInProgress=false, darkMode=true;
+const searchInput=document.getElementById('searchInput'), chemicalListDiv=document.getElementById('chemicalList'),
+    selectedInfoDiv=document.getElementById('selectedInfo'), modeToggleBtn=document.getElementById('modeToggleBtn'),
+    addChemicalBtn=document.getElementById('addChemicalBtn'), mixBtn=document.getElementById('mixBtn'),
+    clearBeakerBtn=document.getElementById('clearBeakerBtn'), heatBtn=document.getElementById('heatBtn'),
+    electricityBtn=document.getElementById('electricityBtn'), sunlightBtn=document.getElementById('sunlightBtn'),
+    reactionOutput=document.getElementById('reactionOutput'), liquidFill=document.getElementById('liquidFill'),
+    solidContent=document.getElementById('solidContent'), electrodesDiv=document.getElementById('electrodes'),
+    bubblesContainer=document.getElementById('bubblesContainer'), beaker=document.getElementById('beaker'),
+    beakerContentsList=document.getElementById('beakerContentsList');
+
+function renderChemicalList(filter=''){
+    chemicalListDiv.innerHTML='';
+    chemicals.filter(c=>c.name.toLowerCase().includes(filter.toLowerCase())||c.formula.toLowerCase().includes(filter.toLowerCase())).forEach(c=>{
+        const div=document.createElement('div');
+        div.className=`chemical-item ${c.id==='h2o'?'water-item':''} ${c.isGas?'gas-item':''} ${selectedChemical&&selectedChemical.id===c.id?'selected':''}`;
+        div.innerHTML=`<span><span class="chem-color-dot" style="background:${c.colorSolid};"></span> ${c.name}</span><span style="color:#888;font-size:0.6rem;">${c.formula}${c.isGas?'💨':''}</span>`;
+        div.addEventListener('click',()=>selectChemical(c));
+        chemicalListDiv.appendChild(div);
+    });
+}
+function selectChemical(chem){
+    selectedChemical=chem; renderChemicalList(searchInput.value);
+    let info=`<strong>${chem.name}</strong> (${chem.formula})<br>${chem.isLiquid?'💧Liquid':chem.isGas?'💨Gas':chem.soluble?'💧Soluble':'🧱Insoluble'}`;
+    if(chem.heatDry) info+=`<br>🔥 ${chem.heatDry.desc}`;
+    if(chem.electrolysis) info+=`<br>⚡ ${chem.electrolysis.desc}`;
+    if(chem.sunlight) info+=`<br>☀️ ${chem.sunlight.desc}`;
+    selectedInfoDiv.innerHTML=info;
+}
+function updateBeakerList(){
+    if(beakerChemicals.length===0){ beakerContentsList.innerHTML='<strong>🧪 Beaker:</strong><div style="color:#888;">Empty</div>'; }
+    else{ let h='<strong>🧪 Beaker:</strong>'; beakerChemicals.forEach((bc,i)=>{ h+=`<div class="item"><span><span class="chem-color-dot" style="background:${bc.chem.colorSolid};"></span>${bc.chem.name}</span><button class="remove-btn" onclick="window.remC(${i})">×</button></div>`; }); beakerContentsList.innerHTML=h; }
+}
+window.remC=function(i){ if(reactionInProgress)return; beakerChemicals.splice(i,1); updateBeakerList(); refreshVisuals(); };
+function clearVisuals(){ solidContent.innerHTML=''; liquidFill.style.height='0%'; electrodesDiv.style.display='none'; bubblesContainer.innerHTML=''; beaker.style.boxShadow='0 0 25px rgba(0,0,0,0.4)'; }
+function refreshVisuals(){
+    solidContent.innerHTML='';
+    if(beakerChemicals.length===0){ clearVisuals(); reactionOutput.innerHTML='⚪ Beaker empty'; return; }
+    const hw=beakerChemicals.some(bc=>bc.chem.id==='h2o');
+    if(hw){ liquidFill.style.height='60%'; beakerChemicals.filter(bc=>!bc.chem.soluble&&bc.chem.id!=='h2o'&&!bc.chem.isGas).forEach(bc=>addParticles(bc.chem.colorSolid,10)); }
+    else{ liquidFill.style.height='0%'; beakerChemicals.filter(bc=>!bc.chem.isGas).forEach(bc=>addParticles(bc.chem.colorSolid,8)); }
+}
+function addParticles(color,n=8){ for(let i=0;i<n;i++){ const p=document.createElement('div'); p.className='particle'; p.style.backgroundColor=color; p.style.width=(10+Math.random()*6)+'px'; p.style.height=(10+Math.random()*6)+'px'; solidContent.appendChild(p); } }
+function spawnBubbles(color='rgba(200,230,255,0.8)',n=10){ for(let i=0;i<n;i++){ setTimeout(()=>{ const b=document.createElement('div'); b.className='bubble'; b.style.left=(10+Math.random()*80)+'%'; b.style.backgroundColor=color; b.style.width=(7+Math.random()*8)+'px'; b.style.height=b.style.width; bubblesContainer.appendChild(b); setTimeout(()=>b.remove(),1400); },i*70); } }
+function showRxn(desc,type){ const bc={decomp:'badge-decomp',electro:'badge-electro',photo:'badge-photo',redox:'badge-redox',ppt:'badge-ppt'}; reactionOutput.innerHTML=`✅ ${desc} <span class="reaction-type-badge ${bc[type]||'badge-ppt'}">${type.toUpperCase()}</span>`; }
+function disableAll(d=true){ reactionInProgress=d; heatBtn.disabled=d; electricityBtn.disabled=d; sunlightBtn.disabled=d; addChemicalBtn.disabled=d; mixBtn.disabled=d; }
+function addToBeaker(){ if(!selectedChemical){alert('Select a chemical');return;} if(reactionInProgress)return; beakerChemicals.push({chem:selectedChemical}); updateBeakerList(); refreshVisuals(); reactionOutput.innerHTML=`📥 Added ${selectedChemical.name}`; }
+
+function performMix(){
+    if(reactionInProgress)return;
+    if(beakerChemicals.length<2){ reactionOutput.innerHTML='❌ Need 2+ chemicals'; return; }
+    disableAll(true); reactionOutput.innerHTML='🔄 Mixing...';
+    setTimeout(()=>{
+        let found=false;
+        for(let i=0;i<beakerChemicals.length;i++){
+            for(let j=i+1;j<beakerChemicals.length;j++){
+                const a=beakerChemicals[i].chem, b=beakerChemicals[j].chem;
+                const rxn=mixingReactions.find(r=>(r.chem1===a.id&&r.chem2===b.id)||(r.chem1===b.id&&r.chem2===a.id));
+                if(rxn){
+                    found=true; solidContent.innerHTML='';
+                    if(rxn.ppt) addParticles(rxn.color,20);
+                    if(rxn.desc.includes('↑')) spawnBubbles('rgba(200,230,255,0.8)',12);
+                    if(rxn.desc.includes('HEAT')){ beaker.style.boxShadow='0 0 35px #ff6600'; setTimeout(()=>beaker.style.boxShadow='0 0 25px rgba(0,0,0,0.4)',1800); }
+                    showRxn(rxn.desc,rxn.type);
+                    beakerChemicals=[]; updateBeakerList(); disableAll(false); return;
+                }
+            }
+        }
+        if(!found){ reactionOutput.innerHTML='ℹ️ No visible reaction'; disableAll(false); }
+    },1000);
+}
+
+function performHeat(){
+    if(reactionInProgress)return;
+    if(beakerChemicals.length===0){ reactionOutput.innerHTML='❌ Add a chemical'; return; }
+    const hc=beakerChemicals.find(bc=>bc.chem.heatDry);
+    if(!hc){ reactionOutput.innerHTML='❌ No thermal decomposition'; return; }
+    disableAll(true); beaker.style.boxShadow='0 0 35px #f97316'; reactionOutput.innerHTML='🔥 Heating...'; liquidFill.style.height='0%';
+    setTimeout(()=>{
+        const rxn=hc.chem.heatDry; solidContent.innerHTML='';
+        if(rxn.productSolid) addParticles(rxn.solidColor,20);
+        if(rxn.gas) spawnBubbles('rgba(200,230,255,0.8)',12);
+        showRxn(rxn.desc,rxn.type);
+        // KEEP the product visible - don't clear beakerChemicals
+        if(rxn.productSolid){
+            beakerChemicals=[{chem:{name:rxn.productSolid,colorSolid:rxn.solidColor,soluble:false}}];
+        } else {
+            beakerChemicals=[];
+        }
+        updateBeakerList();
+        beaker.style.boxShadow='0 0 25px rgba(0,0,0,0.4)'; disableAll(false);
+    },1400);
+}
+
+function performElectrolysis(){
+    if(reactionInProgress)return;
+    if(beakerChemicals.length===0){ reactionOutput.innerHTML='❌ Add water+electrolyte'; return; }
+    const hw=beakerChemicals.some(bc=>bc.chem.id==='h2o');
+    if(beakerChemicals.length===1&&beakerChemicals[0].chem.id==='h2o'){
+        disableAll(true); electrodesDiv.style.display='flex'; beaker.style.boxShadow='0 0 35px #4b7bec'; reactionOutput.innerHTML='⚡ Electrolyzing...';
+        setTimeout(()=>{ spawnBubbles('rgba(200,230,255,0.8)',8); spawnBubbles('rgba(255,255,255,0.6)',8); showRxn('2H₂O→2H₂↑+O₂↑','electro'); electrodesDiv.style.display='none'; beaker.style.boxShadow='0 0 25px rgba(0,0,0,0.4)'; disableAll(false); },1800); return;
+    }
+    const elec=beakerChemicals.find(bc=>bc.chem.electrolysis&&bc.chem.id!=='h2o');
+    if(hw&&elec){
+        disableAll(true); electrodesDiv.style.display='flex'; beaker.style.boxShadow='0 0 35px #4b7bec'; reactionOutput.innerHTML='⚡ Electrolyzing...';
+        setTimeout(()=>{ spawnBubbles('rgba(200,230,255,0.8)',8); spawnBubbles('rgba(200,255,200,0.7)',8); showRxn(elec.chem.electrolysis.desc,elec.chem.electrolysis.type); electrodesDiv.style.display='none'; beaker.style.boxShadow='0 0 25px rgba(0,0,0,0.4)'; disableAll(false); },1800); return;
+    }
+    reactionOutput.innerHTML=hw?'❌ Add electrolyte (NaCl,CuSO₄ etc)':'❌ Add water';
+}
+
+function performSunlight(){
+    if(reactionInProgress)return;
+    if(beakerChemicals.length===0){ reactionOutput.innerHTML='❌ Add photosensitive chemical'; return; }
+    const sc=beakerChemicals.find(bc=>bc.chem.sunlight);
+    if(!sc){ reactionOutput.innerHTML='❌ No photochemical reaction'; return; }
+    disableAll(true); const beam=document.createElement('div'); beam.className='sunlight-beam'; beaker.appendChild(beam); setTimeout(()=>beam.remove(),1800); reactionOutput.innerHTML='☀️ Exposing...';
+    setTimeout(()=>{
+        const rxn=sc.chem.sunlight; solidContent.innerHTML='';
+        if(rxn.productSolid) addParticles(rxn.solidColor,18);
+        if(rxn.gas) spawnBubbles('rgba(255,200,150,0.7)',8);
+        showRxn(rxn.desc,rxn.type);
+        // KEEP product visible
+        if(rxn.productSolid){
+            beakerChemicals=[{chem:{name:rxn.productSolid,colorSolid:rxn.solidColor,soluble:false}}];
+        } else {
+            beakerChemicals=[];
+        }
+        updateBeakerList(); refreshVisuals(); disableAll(false);
+    },1400);
+}
+
+function clearBeaker(){ if(reactionInProgress)return; beakerChemicals=[]; updateBeakerList(); clearVisuals(); reactionOutput.innerHTML='⚪ Beaker cleaned'; }
+function toggleMode(){ darkMode=!darkMode; document.body.classList.toggle('light-mode',!darkMode); modeToggleBtn.textContent=darkMode?'🌓 Light':'🌓 Dark'; }
+
+searchInput.addEventListener('input',e=>renderChemicalList(e.target.value));
+modeToggleBtn.addEventListener('click',toggleMode);
+addChemicalBtn.addEventListener('click',addToBeaker);
+mixBtn.addEventListener('click',performMix);
+clearBeakerBtn.addEventListener('click',clearBeaker);
+heatBtn.addEventListener('click',performHeat);
+electricityBtn.addEventListener('click',performElectrolysis);
+sunlightBtn.addEventListener('click',performSunlight);
+
+renderChemicalList(); clearVisuals(); updateBeakerList();
+})();
+</script>
+</body>
+</html>
